@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mpm-coral: #f06d5b;
+  --color-mpm-coral-hover: #e45a47;
+  --color-mpm-mint: #e8f6f3;
+  --color-mpm-lavender: #f2ecfb;
+  --color-mpm-peach: #fdeee8;
+  --color-mpm-sky: #45c4e8;
+  --color-mpm-purple: #6c46d8;
+  --color-mpm-ink: #1f2430;
+  --color-mpm-muted: #5f6675;
+}
+
+body {
+  background: linear-gradient(135deg, #fdf3f0 0%, #eff9f8 50%, #f5f0fc 100%);
+  color: #1f2430;
+  min-height: 100vh;
+}
