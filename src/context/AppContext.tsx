@@ -252,9 +252,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const ageRange: BabyAgeRange = state.user?.babyAgeRange ?? "6-9";
       const triage = generateContextualAiReply(trimmed, ageRange);
+      const consumesQuota = triage.countsTowardLimit && !triage.bypassQuota;
 
-      // Si NO es emergencia roja (bypassQuota), sí exigimos cuota disponible
-      if (!triage.bypassQuota && triage.countsTowardLimit && effectiveRemaining <= 0) {
+      if (consumesQuota && effectiveRemaining <= 0) {
         return {
           ok: false,
           error:
@@ -285,7 +285,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       setState((prev) => ({
         ...prev,
-        chatRemaining: triage.countsTowardLimit
+        chatRemaining: consumesQuota
           ? Math.max(0, effectiveRemaining - 1)
           : effectiveRemaining,
         chatLastResetDate: today,

@@ -24,8 +24,50 @@ import {
   RECIPES_DATA,
 } from "@/data/safety";
 import { getBabyAgeLabel } from "@/lib/pricing";
+import type { AiTriageLevel } from "@/types";
 
 type SafetyTab = "recetas" | "consejos" | "ia";
+
+const QUICK_SUGGESTIONS = [
+  "Ideas ricas en hierro",
+  "¿Qué alimentos evitar <1 año?",
+  "Señales de alarma",
+];
+
+function getTriagePresentation(level?: AiTriageLevel) {
+  switch (level) {
+    case "rojo":
+      return {
+        label: "Alerta Urgencia · Rojo",
+        className: "border-rose-200 bg-rose-100 text-rose-800",
+      };
+    case "amarillo":
+      return {
+        label: "Derivación Pediátrica · Amarillo",
+        className: "border-amber-200 bg-amber-100 text-amber-800",
+      };
+    case "verde":
+      return {
+        label: "Orientación Verde",
+        className: "border-emerald-200 bg-emerald-100 text-emerald-800",
+      };
+    case "bloqueado":
+      return {
+        label: "Orientación limitada",
+        className: "border-stone-200 bg-stone-100 text-stone-700",
+      };
+    case "offtopic":
+      return {
+        label: "Fuera del alcance",
+        className: "border-stone-200 bg-stone-100 text-stone-700",
+      };
+    default:
+      return {
+        label: "Orientación general",
+        className: "border-stone-200 bg-stone-100 text-stone-700",
+      };
+  }
+}
 
 export default function SeguridadPage() {
   const {
@@ -380,50 +422,63 @@ export default function SeguridadPage() {
                         ordenarla antes de tu próximo control.
                       </p>
                     ) : (
-                      chatMessages.map((msg) => (
-                        <div
-                          key={msg.id}
-                          className={`flex ${
-                            msg.role === "user" ? "justify-end" : "justify-start"
-                          }`}
-                        >
+                      chatMessages.map((msg) => {
+                        const triage =
+                          msg.role === "assistant"
+                            ? getTriagePresentation(msg.triageLevel)
+                            : undefined;
+                        return (
                           <div
-                            className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-2xs ${
-                              msg.role === "user"
-                                ? "bg-[#2E6F65] text-white"
-                                : msg.triageLevel === "rojo"
-                                ? "border-2 border-rose-400 bg-rose-50 font-semibold text-rose-950"
-                                : msg.triageLevel === "amarillo"
-                                ? "border-2 border-amber-300 bg-amber-50 text-amber-950"
-                                : msg.triageLevel === "bloqueado"
-                                ? "border border-stone-300 bg-stone-100 text-slate-800"
-                                : "border border-stone-200/80 bg-white text-slate-800"
+                            key={msg.id}
+                            className={`flex ${
+                              msg.role === "user" ? "justify-end" : "justify-start"
                             }`}
                           >
-                            <p>{msg.content}</p>
-                            {msg.suggestedRecipeTitle && (
-                              <button
-                                type="button"
-                                onClick={() => setActiveTab("recetas")}
-                                className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-[#2E6F65] hover:bg-emerald-100"
-                              >
-                                Ver receta aprobada: {msg.suggestedRecipeTitle}
-                                <ArrowRight className="h-3 w-3" />
-                              </button>
-                            )}
-                            <p
-                              className={`mt-1 text-[10px] ${
+                            <div
+                              className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-2xs ${
                                 msg.role === "user"
-                                  ? "text-emerald-100"
-                                  : "text-slate-500"
+                                  ? "bg-[#2E6F65] text-white"
+                                  : msg.triageLevel === "rojo"
+                                  ? "border-2 border-rose-400 bg-rose-50 font-semibold text-rose-950"
+                                  : msg.triageLevel === "amarillo"
+                                  ? "border-2 border-amber-300 bg-amber-50 text-amber-950"
+                                  : msg.triageLevel === "bloqueado"
+                                  ? "border border-stone-300 bg-stone-100 text-slate-800"
+                                  : "border border-stone-200/80 bg-white text-slate-800"
                               }`}
                             >
-                              {msg.role === "user" ? "Tú" : "Asistente IA"} ·{" "}
-                              {msg.timestamp}
-                            </p>
+                              {triage && (
+                                <span
+                                  className={`mb-2 inline-flex rounded-full border px-2 py-1 text-[9px] leading-tight font-extrabold ${triage.className}`}
+                                >
+                                  {triage.label}
+                                </span>
+                              )}
+                              <p>{msg.content}</p>
+                              {msg.suggestedRecipeTitle && (
+                                <button
+                                  type="button"
+                                  onClick={() => setActiveTab("recetas")}
+                                  className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-[#2E6F65] hover:bg-emerald-100"
+                                >
+                                  Ver receta aprobada: {msg.suggestedRecipeTitle}
+                                  <ArrowRight className="h-3 w-3" />
+                                </button>
+                              )}
+                              <p
+                                className={`mt-1 text-[10px] ${
+                                  msg.role === "user"
+                                    ? "text-emerald-100"
+                                    : "text-slate-500"
+                                }`}
+                              >
+                                {msg.role === "user" ? "Tú" : "Asistente IA"} ·{" "}
+                                {msg.timestamp}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
 
@@ -443,6 +498,27 @@ export default function SeguridadPage() {
                       }
                       className="w-full rounded-2xl border border-stone-200 bg-white p-3.5 text-sm text-slate-900 outline-none focus:border-[#2E6F65]"
                     />
+
+                    <div className="mt-3">
+                      <p className="mb-2 text-[11px] font-semibold text-slate-600">
+                        Puedes preguntar:
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {QUICK_SUGGESTIONS.map((suggestion) => (
+                          <button
+                            key={suggestion}
+                            type="button"
+                            onClick={() => {
+                              setQuestion(suggestion);
+                              setChatError("");
+                            }}
+                            className="rounded-full border border-emerald-200 bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-[#2E6F65] transition hover:border-[#2E6F65] hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E6F65]"
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
                     {chatError && (
                       <p className="mt-2 text-xs font-semibold text-rose-700">

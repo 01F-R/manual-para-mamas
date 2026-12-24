@@ -379,6 +379,34 @@ export function generateContextualAiReply(
   profileAgeRange: BabyAgeRange
 ): AiTriageResult {
   const q = question.toLowerCase();
+  const normalizedCourtesy = q
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[¿?¡!,.;:]/g, "")
+    .trim()
+    .replace(/\s+/g, " ");
+  const courtesyMessages = new Set([
+    "hola",
+    "buenos dias",
+    "buenas tardes",
+    "buenas noches",
+    "buenas",
+    "gracias",
+    "muchas gracias",
+    "ok",
+    "okay",
+    "de acuerdo",
+    "por favor",
+  ]);
+  if (courtesyMessages.has(normalizedCourtesy)) {
+    return {
+      reply: `¡Hola! Qué gusto acompañarte. Veo que tu bebé está en la etapa de ${getBabyAgeLabel(profileAgeRange)}. Cuando quieras, cuéntame tu duda sobre alimentación y te compartiré orientación segura para esta etapa. Esta bienvenida no consume consultas de tu límite diario.`,
+      countsTowardLimit: false,
+      bypassQuota: false,
+      triageLevel: "verde",
+    };
+  }
+
   const explicitAge = extractExplicitAgeFromQuestion(q);
   const effectiveRange = explicitAge ? explicitAge.range : profileAgeRange;
   const ageText = explicitAge
