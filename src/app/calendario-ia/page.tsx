@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import confetti from "canvas-confetti";
 import {
   BriefcaseBusiness,
   Calendar,
@@ -17,7 +18,7 @@ import { SafetyGuard } from "@/components/layout/SafetyGuard";
 import { useAppContext } from "@/context/AppContext";
 import { SUBSCRIPTION_METRICS } from "@/data/events";
 import { formatPEN } from "@/lib/pricing";
-import type { CalendarDay, CalendarFocusOption } from "@/types";
+import type { CalendarBlock, CalendarDay, CalendarFocusOption } from "@/types";
 
 const WEEK_DAYS: CalendarDay[] = [
   "Lun",
@@ -34,6 +35,8 @@ const FOCUS_OPTIONS: CalendarFocusOption[] = [
   "Indicaciones del especialista",
   "Rutina de sueño y alimentación",
 ];
+
+const CONFETTI_COLORS = ["#F27D63", "#2E6F65", "#8B6CE8", "#E8C36A"];
 
 export default function CalendarioIaPage() {
   const {
@@ -75,6 +78,39 @@ export default function CalendarioIaPage() {
     if (!res.ok && res.requiresUpgrade) {
       setShowUpgradeModal(true);
     }
+  };
+
+  const handleToggleCalendarBlock = (block: CalendarBlock) => {
+    toggleCalendarBlock(block.id);
+    if (block.completed) return;
+
+    const completesWeek =
+      calendarBlocks.length > 0 &&
+      calendarBlocks.every(
+        (calendarBlock) =>
+          calendarBlock.id === block.id || calendarBlock.completed
+      );
+
+    const burst = (particleCount: number, spread: number) => {
+      confetti({
+        particleCount,
+        spread,
+        startVelocity: 22,
+        ticks: 110,
+        scalar: 0.75,
+        origin: { y: 0.72 },
+        colors: CONFETTI_COLORS,
+        disableForReducedMotion: true,
+      });
+    };
+
+    if (completesWeek) {
+      burst(34, 62);
+      window.setTimeout(() => burst(26, 78), 180);
+      return;
+    }
+
+    burst(18, 48);
   };
 
   return (
@@ -223,7 +259,7 @@ export default function CalendarioIaPage() {
                                   aria-label={`Marcar "${block.title}" como ${
                                     block.completed ? "pendiente" : "completada"
                                   }`}
-                                  onClick={() => toggleCalendarBlock(block.id)}
+                                  onClick={() => handleToggleCalendarBlock(block)}
                                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E6F65] ${
                                     block.completed
                                       ? "border-[#2E6F65] bg-[#2E6F65] text-white"
