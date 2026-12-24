@@ -3,7 +3,7 @@ import type { ForumPost } from "@/types";
 export const WHATSAPP_OFFICIAL_CHANNEL = {
   title: "Canal oficial de WhatsApp",
   description:
-    "Canal de difusión para anunciar reuniones: fecha, día, hora y lugar. Los teléfonos de las participantes no se muestran entre sí.",
+    "Canal de difusión para anunciar reuniones: fecha, día, hora y lugar. Los teléfonos de las participantes nunca se exponen entre sí.",
   url: "#canal-whatsapp-oficial",
 };
 
@@ -11,13 +11,13 @@ export const INITIAL_FORUM_POSTS: ForumPost[] = [
   {
     id: "post-1",
     authorName: "Mariana P.",
-    authorGroup: "Primeras experiencias",
+    authorGroup: "Mamás que trabajan · 25–40 años",
     timeAgo: "Hace 20 min",
     category: "Conversación",
-    title: "¿Cómo se organizan cuando tienen muchas dudas?",
+    title: "¿Cómo reducen la carga mental entre el trabajo y el pediatra?",
     content:
-      "Estoy empezando a ordenar mis preguntas para conversarlas en el siguiente control. ¿Tienen algún método que les funcione?",
-    likes: 14,
+      "Entre reuniones de oficina y llevar la casa sola, siento que la cabeza no descansa. Estoy centralizando dudas y controles en un solo lugar antes de cada cita. ¿Qué rutina les funciona?",
+    likes: 18,
     likedByMe: false,
     comments: [
       {
@@ -25,27 +25,27 @@ export const INITIAL_FORUM_POSTS: ForumPost[] = [
         authorName: "Valeria S.",
         timeAgo: "Hace 12 min",
         content:
-          "Yo anoto todo en notas del celular durante la semana y luego lo ordeno con el Calendario IA antes de ir al pediatra.",
+          "Yo dejo los pendientes de la semana en el Calendario IA el domingo por la noche; me ahorra muchísimo tiempo mental.",
       },
       {
         id: "c-102",
         authorName: "Camila T.",
         timeAgo: "Hace 5 min",
         content:
-          "Llevar 3 preguntas clave por escrito me quitó muchísimo estrés en la consulta.",
+          "Llevar máximo 3 preguntas clave basadas en guías oficiales hace que la consulta sea súper puntual y tranquila.",
       },
     ],
   },
   {
     id: "post-2",
     authorName: "Andrea R.",
-    authorGroup: "Apoyo entre mamás",
+    authorGroup: "Red de mamás independientes",
     timeAgo: "Hace 1 h",
     category: "Conversación",
-    title: "Pequeños logros de esta semana ♡",
+    title: "Separar una mañana al mes para mí cambió mi semana ♡",
     content:
-      "Hoy me di un momento para mí y quería compartirlo. A veces también necesitamos recordar que nuestro bienestar importa.",
-    likes: 28,
+      "Como mamá soltera profesional a veces postergo mi descanso por completo. Ir al último brunch me permitió conversar con mujeres en mi misma etapa y recargar energía.",
+    likes: 34,
     likedByMe: false,
     comments: [
       {
@@ -53,33 +53,33 @@ export const INITIAL_FORUM_POSTS: ForumPost[] = [
         authorName: "Lucía M.",
         timeAgo: "Hace 40 min",
         content:
-          "¡Qué necesario! Nos vemos en el próximo Café entre mamás para seguir recargando energía.",
+          "Totalmente. Nos vemos en el próximo Meeting con especialistas para seguir resolviendo dudas con respaldo real.",
       },
     ],
   },
   {
     id: "post-3",
     authorName: "Equipo Manual para Mamás",
-    authorGroup: "Moderación",
+    authorGroup: "Moderación y privacidad",
     timeAgo: "Hoy",
     category: "Moderación",
-    title: "Recordatorio de convivencia",
+    title: "Recordatorio de convivencia y protección de datos",
     content:
-      "Compartimos experiencias, no diagnósticos. Para decisiones sobre la salud de tu bebé, consulta siempre con un profesional.",
-    likes: 41,
+      "Compartimos experiencias, no diagnósticos ni dosis. Evita publicar datos sensibles de tu bebé, teléfonos o direcciones. Para decisiones clínicas, consulta siempre a tu pediatra.",
+    likes: 47,
     likedByMe: false,
     comments: [],
   },
   {
     id: "post-4",
     authorName: "Sofía G.",
-    authorGroup: "Mamás 6 a 9 meses",
+    authorGroup: "Nutrición 6 a 9 meses",
     timeAgo: "Hace 3 h",
     category: "Consejo",
-    title: "Inicio de papillas con quinua y zapallo loche",
+    title: "Organizar papillas con hierro (sangrecita y zapallo loche) para la semana",
     content:
-      "Mi bebé de 7 meses aceptó súper bien el puré tibio de zapallo con un poquito de quinua lavada y bien cocida. ¿Qué combinaciones probaron ustedes?",
-    likes: 19,
+      "Trabajo en horario completo y me ayuda dejar listas las bases sin sal ni azúcar el domingo, siguiendo las guías INS/MINSA. ¿Qué combinaciones prácticas recomiendan?",
+    likes: 23,
     likedByMe: false,
     comments: [
       {
@@ -87,7 +87,7 @@ export const INITIAL_FORUM_POSTS: ForumPost[] = [
         authorName: "Elena V.",
         timeAgo: "Hace 2 h",
         content:
-          "Camote amarillo aplastado con palta nos funcionó genial en esa etapa.",
+          "Camote naranja con palta fuerte nos resuelve los almuerzos rápidos en minutos.",
       },
     ],
   },

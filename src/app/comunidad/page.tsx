@@ -95,18 +95,18 @@ export default function ComunidadPage() {
             </button>
           </div>
 
-          {/* Filtros */}
-          <div className="mt-6 flex flex-wrap gap-2">
+          {/* Filtros tipo segmented control */}
+          <div className="mt-6 inline-flex flex-wrap gap-3 rounded-2xl border border-stone-200/80 bg-stone-50/80 p-1.5 shadow-2xs">
             {(["Todas", "Conversación", "Consejo", "Moderación"] as const).map(
               (cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                  className={`rounded-xl border px-4 py-2 text-xs font-bold transition-all duration-200 ${
                     selectedCategory === cat
-                      ? "bg-slate-900 text-white"
-                      : "border border-slate-200 bg-white text-slate-700 hover:bg-rose-50"
+                      ? "border-[#2E6F65]/60 bg-white text-[#2E6F65] shadow-sm"
+                      : "border-transparent bg-transparent text-slate-700 hover:border-stone-200 hover:bg-white/80"
                   }`}
                 >
                   {cat}
@@ -124,7 +124,7 @@ export default function ComunidadPage() {
                 return (
                   <article
                     key={post.id}
-                    className="rounded-3xl border border-slate-100 bg-white/95 p-5 shadow-xs sm:p-6"
+                    className="rounded-3xl border border-stone-200/80 bg-white/95 p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3">

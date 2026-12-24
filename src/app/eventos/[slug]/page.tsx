@@ -182,17 +182,26 @@ export default function EventoDetallePage() {
                         </div>
                         <div className="rounded-2xl bg-emerald-50 p-3.5 text-xs">
                           <p className="text-emerald-800">
-                            Resultado proyectado del evento
+                            Excedente proyectado del evento
                           </p>
                           <p className="mt-1 text-lg font-extrabold text-emerald-700">
                             {formatPEN(event.costBreakdown.projectedNetResult ?? 0)}
                           </p>
+                          {event.costBreakdown.marginPercent !== undefined && (
+                            <p className="mt-0.5 text-[11px] font-bold text-emerald-800">
+                              Margen: {event.costBreakdown.marginPercent.toFixed(2)}%
+                              {event.costBreakdown.breakEvenTickets
+                                ? ` · Punto de equilibrio: ${event.costBreakdown.breakEvenTickets} entradas`
+                                : ""}
+                            </p>
+                          )}
                         </div>
                       </div>
 
                       <div className="mt-4 rounded-2xl bg-white p-4 text-xs text-slate-700">
                         <p className="font-bold text-slate-900">
-                          Proyección oficial (precios HACKTON.pdf):
+                          Desglose financiero oficial (base{" "}
+                          {event.costBreakdown.estimatedAttendance ?? 25} asistentes):
                         </p>
                         <p className="mt-1">
                           Ingresos proyectados:{" "}
@@ -203,14 +212,19 @@ export default function EventoDetallePage() {
                           <strong>
                             {formatPEN(event.costBreakdown.projectedCosts ?? 0)}
                           </strong>{" "}
-                          · Resultado neto:{" "}
+                          · Excedente:{" "}
                           <strong className="text-emerald-700">
                             {formatPEN(
                               event.costBreakdown.projectedNetResult ?? 0
                             )}
                           </strong>
                         </p>
-                        <p className="mt-1 text-purple-800">
+                        {event.costBreakdown.cateringNote && (
+                          <p className="mt-1.5 rounded-xl bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-900">
+                            {event.costBreakdown.cateringNote}
+                          </p>
+                        )}
+                        <p className="mt-1.5 text-purple-800">
                           En esta reserva ({quantity} entrada/s): comisión de
                           pago {formatPEN(calc.gatewayFeeTotal)} · margen tras
                           costos variables{" "}

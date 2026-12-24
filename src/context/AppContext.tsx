@@ -248,19 +248,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ? SUBSCRIPTION_METRICS.chatDailyLimit
           : state.chatRemaining;
 
-      if (effectiveRemaining <= 0) {
+      const ageRange: BabyAgeRange = state.user?.babyAgeRange ?? "6-9";
+      const triage = generateContextualAiReply(trimmed, ageRange);
+
+      // Si NO es emergencia roja (bypassQuota), sí exigimos cuota disponible
+      if (!triage.bypassQuota && triage.countsTowardLimit && effectiveRemaining <= 0) {
         return {
           ok: false,
           error:
-            "Alcanzaste el límite de 3 consultas diarias gratuitas. Vuelve mañana para continuar.",
+            "Alcanzaste el límite de 3 consultas diarias gratuitas. Vuelve mañana para continuar (las alertas de emergencia siempre están libres).",
         };
       }
 
-      const ageRange: BabyAgeRange = state.user?.babyAgeRange ?? "6-9";
-      const { reply, countsTowardLimit } = generateContextualAiReply(
-        trimmed,
-        ageRange
-      );
       const nowLabel = new Date().toLocaleTimeString("es-PE", {
         hour: "2-digit",
         minute: "2-digit",
@@ -275,15 +274,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const assistantMessage: AiChatMessage = {
         id: `msg-a-${Date.now() + 1}`,
         role: "assistant",
-        content: reply,
+        content: triage.reply,
         timestamp: nowLabel,
         disclaimerIncluded: true,
+        triageLevel: triage.triageLevel,
+        suggestedRecipeTitle: triage.suggestedRecipeTitle,
       };
 
       setState((prev) => ({
         ...prev,
-        chatRemaining: countsTowardLimit
-          ? effectiveRemaining - 1
+        chatRemaining: triage.countsTowardLimit
+          ? Math.max(0, effectiveRemaining - 1)
           : effectiveRemaining,
         chatLastResetDate: today,
         chatMessages: [...prev.chatMessages, userMessage, assistantMessage],

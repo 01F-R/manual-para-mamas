@@ -52,7 +52,7 @@ export function Navbar({ minimal = false }: NavbarProps) {
         </Link>
 
         {!minimal && (
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-2 rounded-full border border-stone-200/80 bg-stone-50/80 p-1.5 shadow-2xs lg:flex">
             {NAV_LINKS.map((item) => {
               const isActive =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -60,10 +60,10 @@ export function Navbar({ minimal = false }: NavbarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                  className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200 ${
                     isActive
-                      ? "bg-[#F27D63]/15 font-semibold text-[#c94e36]"
-                      : "text-slate-700 hover:bg-rose-50 hover:text-slate-900"
+                      ? "border-[#F27D63]/70 bg-white text-[#c94e36] shadow-sm"
+                      : "border-transparent text-slate-700 hover:border-stone-200 hover:bg-white/90 hover:text-slate-900"
                   }`}
                 >
                   {item.label}
@@ -73,7 +73,7 @@ export function Navbar({ minimal = false }: NavbarProps) {
           </nav>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={toggleJuryMode}

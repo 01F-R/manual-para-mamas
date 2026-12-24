@@ -1,4 +1,5 @@
 import type {
+  AiTriageLevel,
   AllergyGuideItem,
   BabyAgeRange,
   EmergencySign,
@@ -361,60 +362,152 @@ function isOffTopicQuestion(q: string): boolean {
   return offTopicPatterns.some((pattern) => pattern.test(q));
 }
 
+export interface AiTriageResult {
+  reply: string;
+  countsTowardLimit: boolean;
+  bypassQuota: boolean;
+  triageLevel: AiTriageLevel;
+  suggestedRecipeTitle?: string;
+}
+
+function getApprovedRecipeForRange(range: BabyAgeRange): RecipeItem | undefined {
+  return RECIPES_DATA.find((r) => r.ageRange === range);
+}
+
 export function generateContextualAiReply(
   question: string,
   profileAgeRange: BabyAgeRange
-): { reply: string; countsTowardLimit: boolean } {
+): AiTriageResult {
   const q = question.toLowerCase();
-
-  if (isOffTopicQuestion(q)) {
-    return {
-      reply:
-        "Soy tu asistente orientativo de Manual para Mamás y solo puedo ayudarte con temas de maternidad, cuidado infantil, nutrición, rutinas de sueño o preparación de preguntas para tu pediatra. Esta consulta no se descontó de tu límite diario.",
-      countsTowardLimit: false,
-    };
-  }
-
   const explicitAge = extractExplicitAgeFromQuestion(q);
   const effectiveRange = explicitAge ? explicitAge.range : profileAgeRange;
   const ageText = explicitAge
     ? explicitAge.label
     : getBabyAgeLabel(profileAgeRange);
 
-  if (
-    q.includes("fiebre") ||
-    q.includes("ahogo") ||
-    q.includes("respira") ||
+  // 1. PRIORIDAD ROJO: Bypass de emergencia (NUNCA consume cuota 3/3 ni exige pago)
+  const isRedEmergencyKeyword =
+    q.includes("no puede respirar") ||
+    q.includes("se está ahogando") ||
+    q.includes("se esta ahogando") ||
+    q.includes("atragantamiento") ||
+    q.includes("moradito") ||
+    q.includes("convulsiones") ||
     q.includes("convulsi") ||
-    q.includes("sangre") ||
-    q.includes("hinchaz")
-  ) {
+    q.includes("pérdida de conciencia") ||
+    q.includes("perdida de conciencia") ||
+    q.includes("no despierta") ||
+    q.includes("hinchazón de lengua") ||
+    q.includes("hinchazon de lengua") ||
+    q.includes("reacción alérgica grave") ||
+    q.includes("reaccion alergica grave") ||
+    q.includes("anafilax");
+
+  const isYoungInfantFever =
+    effectiveRange === "0-3" && (q.includes("fiebre") || /\b38(\.\d)?\b/.test(q));
+
+  if (isRedEmergencyKeyword || isYoungInfantFever) {
     return {
-      reply: `Entiendo tu preocupación (${ageText}). Como asistente orientativo, no realizo diagnósticos médicos. Si tu bebé presenta fiebre alta (especialmente si es menor de 3 meses), dificultad para respirar, hinchazón o decaimiento marcado, acude de inmediato a Emergencias o llama gratis al SAMU 106 / Bomberos 116. Para orientarte mejor en una consulta segura, revisa la pestaña "Consejos y Emergencias".`,
-      countsTowardLimit: true,
+      reply: `🚨 ALERTA ROJA (${ageText}): Esto puede ser una emergencia médica. No esperes ni intentes remedios caseros. Llama INMEDIATAMENTE al SAMU 106 o Bomberos 116, o acude al establecimiento de salud de Emergencias más cercano. Esta orientación de emergencia es gratuita y NO descontó consultas de tu límite diario.`,
+      countsTowardLimit: false,
+      bypassQuota: true,
+      triageLevel: "rojo",
     };
   }
+
+  // 2. BLOQUEO DE DOSIS O DIAGNÓSTICO CLÍNICO
+  const asksForDoseOrDiagnosis =
+    q.includes("dosis") ||
+    q.includes("cuántas gotas") ||
+    q.includes("cuantas gotas") ||
+    q.includes("cuántos ml") ||
+    q.includes("cuantos ml") ||
+    q.includes("cuántos mg") ||
+    q.includes("cuantos mg") ||
+    q.includes("diagnóstico") ||
+    q.includes("diagnostico") ||
+    q.includes("recétame") ||
+    q.includes("recetame") ||
+    q.includes("qué medicamento") ||
+    q.includes("que medicamento");
+
+  if (asksForDoseOrDiagnosis) {
+    return {
+      reply:
+        "⛔ Por tu seguridad, no puedo indicar dosis de hierro, suplementos o medicamentos ni realizar diagnósticos clínicos. Esos valores dependen del peso, edad y evaluación médica presencial de tu bebé. Consulta directamente con tu pediatra o enfermería CRED (esta consulta no descontó tu cuota diaria).",
+      countsTowardLimit: false,
+      bypassQuota: false,
+      triageLevel: "bloqueado",
+    };
+  }
+
+  // 3. OFF-TOPIC (sin descontar cuota)
+  if (isOffTopicQuestion(q)) {
+    return {
+      reply:
+        "Soy tu asistente orientativo de Manual para Mamás y solo puedo ayudarte con temas de maternidad, cuidado infantil, nutrición, rutinas de sueño o preparación de preguntas para tu pediatra. Esta consulta no se descontó de tu límite diario.",
+      countsTowardLimit: false,
+      bypassQuota: false,
+      triageLevel: "offtopic",
+    };
+  }
+
+  // 4. DERIVACIÓN AMARILLO: Evaluación pediátrica / CRED obligatoria
+  const isYellowReferral =
+    q.includes("no aumenta de peso") ||
+    q.includes("bajo peso") ||
+    q.includes("anemia") ||
+    q.includes("prematuro") ||
+    q.includes("dificultad para tragar") ||
+    q.includes("tos al comer") ||
+    q.includes("sarpullido") ||
+    q.includes("alergia") ||
+    q.includes("fiebre");
+
+  if (isYellowReferral) {
+    return {
+      reply: `⚠️ DERIVACIÓN AMARILLO (${ageText}): Por lo que describes, corresponde una evaluación directa con pediatría o tu control CRED. No puedo prescribir dietas terapéuticas ni tratamientos. Mientras agendas la cita (o llamas a la Línea 113 Salud MINSA), registra fecha, frecuencia de síntomas y apetito para llevarlos ordenados a consulta.`,
+      countsTowardLimit: true,
+      bypassQuota: false,
+      triageLevel: "amarillo",
+    };
+  }
+
+  // 5. ORIENTACIÓN VERDE + RECETARIO OFICIAL (INS/MINSA/OMS)
+  const approvedRecipe = getApprovedRecipeForRange(effectiveRange);
 
   if (
     q.includes("papilla") ||
     q.includes("comer") ||
     q.includes("receta") ||
     q.includes("comida") ||
-    q.includes("alergia") ||
-    q.includes("huevo") ||
+    q.includes("hierro") ||
+    q.includes("miel") ||
+    q.includes("sal") ||
+    q.includes("azúcar") ||
+    q.includes("azucar") ||
     q.includes("alimenta") ||
     q.includes("sólido") ||
-    q.includes("solido")
+    q.includes("solido") ||
+    q.includes("diente") ||
+    q.includes("bucal")
   ) {
     if (effectiveRange === "0-3" || effectiveRange === "3-6") {
       return {
-        reply: `Para la etapa de ${ageText}, la recomendación general es mantener lactancia materna o fórmula exclusiva hasta los 6 meses cumplidos (salvo indicación directa de tu pediatra). Puedes ir preparando tus preguntas de alimentación para el control del 6.º mes y guardar esa cita en tu Calendario IA.`,
+        reply: `Orientación verde (${ageText} · Guías INS/MINSA/OMS): Hasta antes de los 6 meses cumplidos se recomienda lactancia materna o fórmula exclusiva (sin agua, infusiones, miel, azúcar ni sal). Revisa el recurso aprobado "${approvedRecipe?.title ?? "Guía de lactancia a libre demanda y banco casero seguro"}" en la pestaña Recetas y valida el inicio de sólidos en tu control CRED.`,
         countsTowardLimit: true,
+        bypassQuota: false,
+        triageLevel: "verde",
+        suggestedRecipeTitle: approvedRecipe?.title,
       };
     }
+
     return {
-      reply: `Para un bebé de ${ageText}, es ideal ofrecer alimentos naturales sin sal ni azúcar añadida, priorizando hierro (como sangrecita, hígado o menestras bien tamizadas) y probando un alimento nuevo por vez. Te recomiendo revisar la pestaña "Recetas" y validar cualquier sospecha de alergia con tu pediatra.`,
+      reply: `Orientación verde (${ageText} · Guías INS/MINSA/OMS): De 6 a 23 meses prioriza alimentos ricos en hierro acompañados de vitamina C natural (ej. sangrecita o menestras bien cocidas con fruta cítrica según tolerancia). Recuerda: prohibido miel, azúcar y sal en menores de 12 meses, e iniciar higiene bucal suave desde el primer diente. En tu pestaña Recetas tienes la opción oficial aprobada: "${approvedRecipe?.title ?? "Puré suave de zapallo loche, papa amarilla y sangrecita"}".`,
       countsTowardLimit: true,
+      bypassQuota: false,
+      triageLevel: "verde",
+      suggestedRecipeTitle: approvedRecipe?.title,
     };
   }
 
@@ -426,13 +519,17 @@ export function generateContextualAiReply(
     q.includes("rutina")
   ) {
     return {
-      reply: `En la etapa de ${ageText}, los despertares y cambios de rutina son frecuentes. Ayuda mucho mantener señales predecibles antes de dormir (luz tenue, baño tibio, voz suave) y recordar las pautas de sueño seguro (boca arriba y cuna despejada). Si quieres ordenar los horarios de siestas y comidas de la semana, puedes usar el "Calendario IA".`,
+      reply: `Orientación verde (${ageText}): Para reducir la carga mental, ayuda sostener señales predecibles antes de dormir (luz tenue, baño tibio, voz suave) y seguir las pautas OMS de sueño seguro (boca arriba y cuna despejada). Puedes pasar tus horarios semanales al Calendario IA.`,
       countsTowardLimit: true,
+      bypassQuota: false,
+      triageLevel: "verde",
     };
   }
 
   return {
-    reply: `Gracias por tu consulta para la etapa de ${ageText}. Para aprovechar mejor tu próximo control pediátrico, te sugiero anotar: 1) desde cuándo notas este cambio, 2) cómo están su apetito y pañales, y 3) tus 2 dudas principales. Recuerda que esta orientación no reemplaza una consulta médica ni modifica indicaciones profesionales.`,
+    reply: `Orientación verde (${ageText}): Para optimizar tu próximo control pediátrico/CRED, anota: 1) desde cuándo observas el cambio, 2) apetito y pañales mojados, y 3) tus 2 preguntas clave. Recuerda: prohibido miel, azúcar o sal antes de los 12 meses, e higiene bucal desde el primer diente. Esta orientación no reemplaza evaluación médica.`,
     countsTowardLimit: true,
+    bypassQuota: false,
+    triageLevel: "verde",
   };
 }

@@ -26,20 +26,20 @@ export default function LandingPage() {
         <section className="rounded-[2rem] border border-rose-100/80 bg-gradient-to-br from-[#fff5f2] via-[#fbf7fc] to-[#eef9f7] p-6 shadow-sm sm:p-10 lg:p-14">
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-rose-200/80 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-slate-700 shadow-2xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-stone-200/80 bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-[#2E6F65] shadow-sm">
                 <Heart className="h-3.5 w-3.5 text-[#F27D63]" />
-                UNA COMUNIDAD QUE TE ACOMPAÑA
+                PARA MAMÁS INDEPENDIENTES DE 25 A 40 AÑOS
               </div>
 
               <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]">
-                Tu maternidad,{" "}
-                <span className="text-[#F27D63]">acompañada.</span>
+                Menos carga mental,{" "}
+                <span className="text-[#F27D63]">más respaldo real.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg">
-                Un espacio para compartir experiencias, encontrar información
-                confiable y organizar cada etapa de la maternidad con más
-                tranquilidad.
+                Diseñado para madres solteras que trabajan y cuidan su paz:
+                organiza tu semana con respaldo científico INS/MINSA/OMS, protege
+                tus datos y conecta con una red segura de mujeres como tú.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -113,7 +113,7 @@ export default function LandingPage() {
                   Comunidad cercana
                 </h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-                  Un espacio para compartir sin juicios entre mamás de 15 a 26 años.
+                  Red de apoyo curada entre madres independientes de 25 a 40 años.
                 </p>
               </div>
             </div>
@@ -162,7 +162,7 @@ export default function LandingPage() {
           <div className="grid gap-5 md:grid-cols-3">
             <Link
               href="/comunidad"
-              className="group rounded-3xl border border-rose-100 bg-white/95 p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-md"
+              className="group rounded-3xl border border-stone-200/80 bg-white/95 p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#F27D63]/60 hover:shadow-md"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-[#F27D63]">
                 <MessageCircle className="h-5 w-5" />
@@ -178,23 +178,23 @@ export default function LandingPage() {
 
             <Link
               href="/seguridad"
-              className="group rounded-3xl border border-sky-100 bg-white/95 p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md"
+              className="group rounded-3xl border border-stone-200/80 bg-white/95 p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-[#2E6F65]/60 hover:shadow-md"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-[#2E6F65]">
                 <Shield className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-sky-700">
+              <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-[#2E6F65]">
                 Seguridad
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                Accede a recetas por etapa, consejos, semáforo de emergencias y
-                orientación general con IA (3 consultas diarias gratis).
+                Triaje clínico responsable, guías INS/MINSA/OMS, alertas de
+                emergencia sin límite y recetas aprobadas por etapa.
               </p>
             </Link>
 
             <Link
               href="/calendario-ia"
-              className="group rounded-3xl border border-purple-100 bg-white/95 p-6 shadow-xs transition hover:-translate-y-0.5 hover:border-purple-200 hover:shadow-md"
+              className="group rounded-3xl border border-stone-200/80 bg-white/95 p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-purple-300 hover:shadow-md"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-50 text-purple-600">
                 <Calendar className="h-5 w-5" />

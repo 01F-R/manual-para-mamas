@@ -21,6 +21,9 @@ export interface MeetingCostBreakdown {
   projectedCosts?: number;
   projectedRevenue?: number;
   projectedNetResult?: number;
+  marginPercent?: number;
+  breakEvenTickets?: number;
+  cateringNote?: string;
   hasOfficialBreakdown: boolean;
   notes?: string;
 }
@@ -132,12 +135,21 @@ export interface PeruEmergencyContact {
   available: string;
 }
 
+export type AiTriageLevel =
+  | "rojo"
+  | "amarillo"
+  | "verde"
+  | "bloqueado"
+  | "offtopic";
+
 export interface AiChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
   disclaimerIncluded?: boolean;
+  triageLevel?: AiTriageLevel;
+  suggestedRecipeTitle?: string;
 }
 
 export type CalendarDay = "Lun" | "Mar" | "Mie" | "Jue" | "Vie" | "Sab" | "Dom";
