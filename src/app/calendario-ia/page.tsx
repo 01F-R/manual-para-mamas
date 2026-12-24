@@ -136,6 +136,8 @@ export default function CalendarioIaPage() {
                               className={`rounded-xl border p-2 text-[11px] shadow-2xs ${
                                 block.category === "Especialista"
                                   ? "border-purple-200 bg-purple-50 text-purple-950"
+                                  : block.category === "Comida aprobada"
+                                  ? "border-amber-200 bg-amber-50 text-amber-950"
                                   : block.category === "Rutina"
                                   ? "border-emerald-200 bg-emerald-50 text-emerald-950"
                                   : block.category === "Tiempo libre"
@@ -144,9 +146,14 @@ export default function CalendarioIaPage() {
                               }`}
                             >
                               <p className="font-extrabold">{block.time}</p>
-                              <p className="mt-0.5 leading-snug font-medium">
+                              <p className="mt-0.5 whitespace-normal break-normal leading-snug font-medium">
                                 {block.title}
                               </p>
+                              <span className="mt-1 inline-flex max-w-full rounded-full bg-white/70 px-1.5 py-0.5 text-[9px] leading-tight font-bold">
+                                {block.category === "Especialista"
+                                  ? "Especialista / Control"
+                                  : block.category}
+                              </span>
                             </div>
                           ))
                         )}

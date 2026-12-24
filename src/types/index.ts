@@ -164,7 +164,12 @@ export interface CalendarBlock {
   day: CalendarDay;
   time: string;
   title: string;
-  category: "Rutina" | "Especialista" | "Recordatorio" | "Tiempo libre";
+  category:
+    | "Comida aprobada"
+    | "Rutina"
+    | "Especialista"
+    | "Recordatorio"
+    | "Tiempo libre";
   source: "ejemplo" | "ia";
 }
 

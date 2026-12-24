@@ -305,7 +305,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, requiresUpgrade: true };
       }
 
-      const generated = parseNotesToCalendarBlocks(notes, focus);
+      const generated = parseNotesToCalendarBlocks(
+        notes,
+        focus,
+        state.user?.babyAgeRange
+      );
       setState((prev) => ({
         ...prev,
         calendarFreeRemaining: isSubscribed
@@ -316,7 +320,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       return { ok: true };
     },
-    [state.calendarFreeRemaining, state.user?.hasCalendarSubscription]
+    [
+      state.calendarFreeRemaining,
+      state.user?.babyAgeRange,
+      state.user?.hasCalendarSubscription,
+    ]
   );
 
   const activateCalendarSubscription = useCallback(() => {
