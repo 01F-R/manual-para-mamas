@@ -171,6 +171,7 @@ export interface CalendarBlock {
     | "Recordatorio"
     | "Tiempo libre";
   source: "ejemplo" | "ia";
+  completed?: boolean;
 }
 
 export interface SafetyPolicy {

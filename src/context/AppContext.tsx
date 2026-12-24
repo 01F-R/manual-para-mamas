@@ -98,6 +98,8 @@ export interface AppContextValue {
   ) => { ok: boolean; requiresUpgrade?: boolean };
   activateCalendarSubscription: () => void;
   resetCalendarToExample: () => void;
+  toggleCalendarBlock: (id: string) => void;
+  simulateCalendarDemoProgress: () => void;
 
   createForumPost: (payload: {
     title: string;
@@ -351,6 +353,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const toggleCalendarBlock = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      calendarBlocks: prev.calendarBlocks.map((block) =>
+        block.id === id ? { ...block, completed: !block.completed } : block
+      ),
+    }));
+  }, []);
+
+  const simulateCalendarDemoProgress = useCallback(() => {
+    const completedCount = Math.ceil(INITIAL_CALENDAR_BLOCKS.length / 2);
+    setState((prev) => ({
+      ...prev,
+      calendarBlocks: INITIAL_CALENDAR_BLOCKS.map((block, index) => ({
+        ...block,
+        completed: index < completedCount,
+      })),
+    }));
+  }, []);
+
   const createForumPost = useCallback(
     (payload: {
       title: string;
@@ -491,6 +513,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       generateCalendarWithAi,
       activateCalendarSubscription,
       resetCalendarToExample,
+      toggleCalendarBlock,
+      simulateCalendarDemoProgress,
       createForumPost,
       toggleLikePost,
       addCommentToPost,
@@ -511,6 +535,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       generateCalendarWithAi,
       activateCalendarSubscription,
       resetCalendarToExample,
+      toggleCalendarBlock,
+      simulateCalendarDemoProgress,
       createForumPost,
       toggleLikePost,
       addCommentToPost,

@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   Calendar,
   CheckCircle2,
+  Check,
   Lock,
   Plus,
   RotateCcw,
@@ -44,6 +45,8 @@ export default function CalendarioIaPage() {
     generateCalendarWithAi,
     activateCalendarSubscription,
     resetCalendarToExample,
+    toggleCalendarBlock,
+    simulateCalendarDemoProgress,
   } = useAppContext();
 
   const [notes, setNotes] = useState("");
@@ -54,6 +57,17 @@ export default function CalendarioIaPage() {
 
   const isSubscribed = user?.hasCalendarSubscription ?? false;
   const isBlocked = !isSubscribed && calendarFreeRemaining <= 0;
+  const completedTasks = calendarBlocks.filter((block) => block.completed).length;
+  const totalTasks = calendarBlocks.length;
+  const progressPercent =
+    totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+  const hasHalfProgress = totalTasks > 0 && completedTasks / totalTasks >= 0.5;
+  const isWeekComplete = totalTasks > 0 && completedTasks === totalTasks;
+  const achievements = [
+    { title: "Primer Paso", unlocked: completedTasks >= 1 },
+    { title: "Mamá Organizada", unlocked: hasHalfProgress },
+    { title: "Semana Imparable", unlocked: isWeekComplete },
+  ];
 
   const handleOrganize = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +108,59 @@ export default function CalendarioIaPage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             {/* Grilla Mi semana */}
             <section className="rounded-3xl border border-slate-100 bg-white/95 p-5 shadow-xs sm:p-6 lg:col-span-8">
+              <div className="mb-5 rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-bold text-emerald-950">
+                      Tu avance semanal
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-600">
+                      <span className="font-bold text-slate-800">
+                        {completedTasks} / {totalTasks}
+                      </span>{" "}
+                      tareas completadas
+                    </p>
+                  </div>
+                  <span className="text-xl font-extrabold text-[#2E6F65]">
+                    {progressPercent}%
+                  </span>
+                </div>
+                <div
+                  className="mt-3 h-2 overflow-hidden rounded-full bg-white"
+                  role="progressbar"
+                  aria-label="Progreso semanal"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={progressPercent}
+                >
+                  <div
+                    className="h-full rounded-full bg-[#2E6F65] transition-all duration-700 ease-out"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {achievements.map((achievement) => (
+                    <span
+                      key={achievement.title}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        achievement.unlocked
+                          ? "bg-[#2E6F65]/10 text-[#2E6F65]"
+                          : "bg-white/80 text-slate-400"
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3 w-3" />
+                      {achievement.title}
+                    </span>
+                  ))}
+                </div>
+                {isWeekComplete && (
+                  <p className="mt-3 text-[11px] font-medium text-[#2E6F65]">
+                    ¡Qué gran semana! Cada pequeño paso cuenta; disfruta también
+                    de tus momentos de descanso.
+                  </p>
+                )}
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Calendar className="h-5 w-5 text-[#6c46d8]" />
@@ -133,8 +200,10 @@ export default function CalendarioIaPage() {
                           dayBlocks.map((block) => (
                             <div
                               key={block.id}
-                              className={`rounded-xl border p-2 text-[11px] shadow-2xs ${
-                                block.category === "Especialista"
+                              className={`rounded-xl border p-2 text-[11px] shadow-2xs transition-colors ${
+                                block.completed
+                                  ? "border-[#2E6F65]/25 bg-[#2E6F65]/10 text-slate-600"
+                                  : block.category === "Especialista"
                                   ? "border-purple-200 bg-purple-50 text-purple-950"
                                   : block.category === "Comida aprobada"
                                   ? "border-amber-200 bg-amber-50 text-amber-950"
@@ -145,8 +214,30 @@ export default function CalendarioIaPage() {
                                   : "border-rose-200 bg-rose-50/80 text-slate-900"
                               }`}
                             >
-                              <p className="font-extrabold">{block.time}</p>
-                              <p className="mt-0.5 whitespace-normal break-normal leading-snug font-medium">
+                              <div className="flex items-center justify-between gap-1">
+                                <p className="font-extrabold">{block.time}</p>
+                                <button
+                                  type="button"
+                                  role="checkbox"
+                                  aria-checked={Boolean(block.completed)}
+                                  aria-label={`Marcar "${block.title}" como ${
+                                    block.completed ? "pendiente" : "completada"
+                                  }`}
+                                  onClick={() => toggleCalendarBlock(block.id)}
+                                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E6F65] ${
+                                    block.completed
+                                      ? "border-[#2E6F65] bg-[#2E6F65] text-white"
+                                      : "border-slate-300 bg-white/80 text-transparent hover:border-[#2E6F65]"
+                                  }`}
+                                >
+                                  <Check className="h-3 w-3" />
+                                </button>
+                              </div>
+                              <p
+                                className={`mt-0.5 whitespace-normal break-normal leading-snug font-medium ${
+                                  block.completed ? "line-through decoration-[#2E6F65]/50" : ""
+                                }`}
+                              >
                                 {block.title}
                               </p>
                               <span className="mt-1 inline-flex max-w-full rounded-full bg-white/70 px-1.5 py-0.5 text-[9px] leading-tight font-bold">
@@ -293,6 +384,13 @@ export default function CalendarioIaPage() {
                     {SUBSCRIPTION_METRICS.projection100Subscribers.subscribers}{" "}
                     suscriptoras (precios HACKTON.pdf):
                   </p>
+                  <button
+                    type="button"
+                    onClick={simulateCalendarDemoProgress}
+                    className="mt-3 rounded-full border border-purple-200 bg-white px-3 py-1.5 text-[11px] font-bold text-purple-800 transition hover:bg-purple-100"
+                  >
+                    Simular 50% completado
+                  </button>
                   <ul className="mt-2 space-y-1 text-slate-700">
                     <li>
                       • Ingresos:{" "}
